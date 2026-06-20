@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DevTrack Lite</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">D</div>
+        <div>
+          <h1>DevTrack Lite</h1>
+          <p>Developer Productivity Dashboard</p>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-link active" data-section="dashboard">🏠 Dashboard</button>
+        <button class="nav-link" data-section="tasks">✅ Tasks</button>
+        <button class="nav-link" data-section="timer">⏱ Focus Timer</button>
+        <button class="nav-link" data-section="learning">📘 Learning Tracker</button>
+        <button class="nav-link" data-section="bugs">🐞 Bug Loging</button>
+        <button class="nav-link" data-section="goals">🎯 Weekly Goals</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <p>Your data is saved automatically in your browser.</p>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Productivity Workspace</p>
+          <h2 id="pageTitle">Dashboard</h2>
+        </div>
+        <div class="topbar-actions">
+          <button id="resetAllDataBtn" class="danger-btn">Reset All Data</button>
+        </div>
+      </header>
+
+      <!-- DASHBOARD -->
+      <section class="content-section active" id="dashboard-section">
+        <div id="welcomeBanner" class="welcome-banner">
+          <div>
+            <p class="eyebrow">Welcome</p>
+            <h3>Welcome to DevTrack Lite</h3>
+            <p>
+              Start by adding your first task, learning topic, bug log, or weekly goal.
+              This workspace is designed to help you stay organized and productive.
+            </p>
+          </div>
+          <button id="dismissWelcomeBtn" class="secondary-btn">Dismiss</button>
+        </div>
+
+        <div class="hero-card">
+          <div>
+            <p class="eyebrow">Overview</p>
+            <h3>Stay focused. Track progress. Build consistently.</h3>
+            <p class="hero-text">
+              DevTrack Lite helps you manage tasks, log bugs, track learning progress,
+              plan weekly goals, and maintain productive coding sessions from one clean dashboard.
+            </p>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <p>Total Tasks</p>
+            <h3 id="totalTasksStat">0</h3>
+          </div>
+          <div class="stat-card">
+            <p>Completed Tasks</p>
+            <h3 id="completedTasksStat">0</h3>
+          </div>
+          <div class="stat-card">
+            <p>Learning Topics</p>
+            <h3 id="learningTopicsStat">0</h3>
+          </div>
+          <div class="stat-card">
+            <p>Bug Logs</p>
+            <h3 id="bugLogsStat">0</h3>
+          </div>
+          <div class="stat-card">
+            <p>Weekly Goals</p>
+            <h3 id="weeklyGoalsStat">0</h3>
+          </div>
+          <div class="stat-card">
+            <p>Focus Sessions</p>
+            <h3 id="focusSessionsStat">0</h3>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="panel">
+            <h3>Quick Add</h3>
+            <form id="quickAddForm" class="quick-add-grid">
+              <div class="field-group">
+                <label for="quickAddType">Type</label>
+                <select id="quickAddType">
+                  <option value="task">Task</option>
+                  <option value="goal">Weekly Goal</option>
+                  <option value="bug">Bug Log</option>
+                  <option value="learning">Learning Topic</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="quickAddTitle">Title</label>
+                <input type="text" id="quickAddTitle" placeholder="Quick add title" required />
+              </div>
+              <div class="form-actions full-width">
+                <button type="submit" class="primary-btn">Add Quickly</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="panel">
+            <h3>Task Status Summary</h3>
+            <div class="summary-list">
+              <div class="summary-row">
+                <span>To Do</span>
+                <strong id="todoCount">0</strong>
+              </div>
+              <div class="summary-row">
+                <span>In Progress</span>
+                <strong id="inProgressCount">0</strong>
+              </div>
+              <div class="summary-row">
+                <span>Done</span>
+                <strong id="doneCount">0</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>Smart Insights</h3>
+            <div class="summary-list">
+              <div class="summary-row">
+                <span>Highest Priority Open Task</span>
+                <strong id="highestPriorityTaskInsight">None</strong>
+              </div>
+              <div class="summary-row">
+                <span>Nearest Deadline</span>
+                <strong id="nearestDeadlineInsight">None</strong>
+              </div>
+              <div class="summary-row">
+                <span>Latest Learning Topic</span>
+                <strong id="latestLearningInsight">None</strong>
+              </div>
+              <div class="summary-row">
+                <span>Weekly Goal Completion</span>
+                <strong id="goalCompletionInsight">0%</strong>
+              </div>
+              <div class="summary-row">
+                <span>Average Learning Progress</span>
+                <strong id="avgLearningProgressInsight">0%</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>Today’s Focus Summary</h3>
+            <div class="summary-list">
+              <div class="summary-row">
+                <span>Timer Mode</span>
+                <strong id="currentTimerMode">Focus</strong>
+              </div>
+              <div class="summary-row">
+                <span>Total Focus Minutes</span>
+                <strong id="totalFocusMinutesStat">0</strong>
+              </div>
+              <div class="summary-row">
+                <span>Completed Sessions</span>
+                <strong id="completedSessionsStat">0</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>Recent Bug Notes</h3>
+            <div id="recentBugList" class="stack-list empty-state">
+              Start by logging your first bug and its solution.
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>Learning Progress Snapshot</h3>
+            <div id="learningSnapshot" class="stack-list empty-state">
+              Add a learning topic to start tracking your growth.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TASKS -->
+      <section class="content-section" id="tasks-section">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Task Management</p>
+            <h3>Manage Your Developer Tasks</h3>
+          </div>
+        </div>
+
+        <div class="two-column-grid">
+          <div class="panel">
+            <h3 id="taskFormTitle">Add New Task</h3>
+            <form id="taskForm" class="form-grid">
+              <input type="hidden" id="taskEditId" />
+              <div class="field-group">
+                <label for="taskTitle">Task Title</label>
+                <input type="text" id="taskTitle" placeholder="Enter task title" required />
+              </div>
+
+              <div class="field-group">
+                <label for="taskCategory">Category</label>
+                <select id="taskCategory" required>
+                  <option value="Coding">Coding</option>
+                  <option value="Debugging">Debugging</option>
+                  <option value="Learning">Learning</option>
+                  <option value="Project">Project</option>
+                  <option value="Revision">Revision</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label for="taskPriority">Priority</label>
+                <select id="taskPriority" required>
+                  <option value="Low">Low</option>
+                  <option value="Medium" selected>Medium</option>
+                  <option value="High">High</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label for="taskStatus">Status</label>
+                <select id="taskStatus" required>
+                  <option value="To Do">To Do</option>
+                  <option value="In Progress">In Progress</option>
+                  <option value="Done">Done</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label for="taskDueDate">Due Date</label>
+                <input type="date" id="taskDueDate" />
+              </div>
+
+              <div class="field-group full-width">
+                <label for="taskDescription">Description</label>
+                <textarea id="taskDescription" placeholder="Add a short description"></textarea>
+              </div>
+
+              <div class="form-actions full-width action-row">
+                <button type="submit" class="primary-btn" id="taskSubmitBtn">Save Task</button>
+                <button type="button" class="secondary-btn hidden" id="cancelTaskEditBtn">Cancel Edit</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="panel">
+            <h3>Task Filters</h3>
+            <div class="filter-grid">
+              <div class="field-group">
+                <label for="taskSearch">Search</label>
+                <input type="text" id="taskSearch" placeholder="Search tasks..." />
+              </div>
+
+              <div class="field-group">
+                <label for="taskStatusFilter">Status</label>
+                <select id="taskStatusFilter">
+                  <option value="All">All</option>
+                  <option value="To Do">To Do</option>
+                  <option value="In Progress">In Progress</option>
+                  <option value="Done">Done</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label for="taskCategoryFilter">Category</label>
+                <select id="taskCategoryFilter">
+                  <option value="All">All</option>
+                  <option value="Coding">Coding</option>
+                  <option value="Debugging">Debugging</option>
+                  <option value="Learning">Learning</option>
+                  <option value="Project">Project</option>
+                  <option value="Revision">Revision</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label for="taskSort">Sort By</label>
+                <select id="taskSort">
+                  <option value="newest">Newest</option>
+                  <option value="dueSoon">Due Soon</option>
+                  <option value="priorityHigh">Priority: High to Low</option>
+                  <option value="priorityLow">Priority: Low to High</option>
+                  <option value="status">Status</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="taskList" class="card-list empty-state">
+              Start by adding your first development task.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TIMER -->
+      <section class="content-section" id="timer-section">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Focus Sessions</p>
+            <h3>Focus Timer</h3>
+          </div>
+        </div>
+
+        <div class="timer-layout">
+          <div class="panel timer-panel">
+            <h3>Pomodoro Timer</h3>
+
+            <div class="timer-mode-buttons">
+              <button class="mode-btn active" data-mode="focus" data-minutes="25">Focus 25</button>
+              <button class="mode-btn" data-mode="shortBreak" data-minutes="5">Short Break 5</button>
+              <button class="mode-btn" data-mode="longBreak" data-minutes="15">Long Break 15</button>
+            </div>
+
+            <div class="field-group">
+              <label for="customMinutes">Custom Minutes</label>
+              <input type="number" id="customMinutes" min="1" max="180" placeholder="Enter custom minutes" />
+              <button id="setCustomTimerBtn" class="secondary-btn small-btn" type="button">Set Custom Timer</button>
+            </div>
+
+            <div class="timer-display" id="timerDisplay">25:00</div>
+            <div class="progress-bar-wrap timer-progress-wrap">
+              <div class="progress-bar" id="timerProgressBar" style="width: 100%;"></div>
+            </div>
+
+            <div class="timer-controls">
+              <button id="startTimerBtn" class="primary-btn">Start</button>
+              <button id="pauseTimerBtn" class="secondary-btn">Pause</button>
+              <button id="resetTimerBtn" class="secondary-btn">Reset</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>Focus Session Stats</h3>
+            <div class="summary-list">
+              <div class="summary-row">
+                <span>Selected Mode</span>
+                <strong id="timerModeText">Focus</strong>
+              </div>
+              <div class="summary-row">
+                <span>Current Duration</span>
+                <strong id="timerDurationText">25 min</strong>
+              </div>
+              <div class="summary-row">
+                <span>Total Sessions Completed</span>
+                <strong id="timerSessionsCompleted">0</strong>
+              </div>
+              <div class="summary-row">
+                <span>Total Focus Minutes Logged</span>
+                <strong id="timerMinutesLogged">0</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LEARNING -->
+      <section class="content-section" id="learning-section">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Growth Tracking</p>
+            <h3>Learning Tracker</h3>
+          </div>
+        </div>
+
+        <div class="two-column-grid">
+          <div class="panel">
+            <h3 id="learningFormTitle">Add Learning Topic</h3>
+            <form id="learningForm" class="form-grid">
+              <input type="hidden" id="learningEditId" />
+              <div class="field-group">
+                <label for="learningTopic">Topic Name</label>
+                <input type="text" id="learningTopic" placeholder="e.g. DOM Manipulation" required />
+              </div>
+
+              <div class="field-group">
+                <label for="learningLevel">Level</label>
+                <select id="learningLevel" required>
+                  <option value="Beginner">Beginner</option>
+                  <option value="Intermediate">Intermediate</option>
+                  <option value="Advanced">Advanced</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label for="learningProgress">Completion (%)</label>
+                <input type="number" id="learningProgress" min="0" max="100" placeholder="0 - 100" required />
+              </div>
+
+              <div class="field-group full-width">
+                <label for="learningNotes">Notes</label>
+                <textarea id="learningNotes" placeholder="Add notes on what you learned"></textarea>
+              </div>
+
+              <div class="form-actions full-width action-row">
+                <button type="submit" class="primary-btn" id="learningSubmitBtn">Save Topic</button>
+                <button type="button" class="secondary-btn hidden" id="cancelLearningEditBtn">Cancel Edit</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="panel">
+            <h3>Tracked Topics</h3>
+            <div class="filter-grid learning-filters">
+              <div class="field-group">
+                <label for="learningSearch">Search</label>
+                <input type="text" id="learningSearch" placeholder="Search topics..." />
+              </div>
+              <div class="field-group">
+                <label for="learningSort">Sort By</label>
+                <select id="learningSort">
+                  <option value="newest">Newest</option>
+                  <option value="progressHigh">Progress: High to Low</option>
+                  <option value="progressLow">Progress: Low to High</option>
+                  <option value="level">Level</option>
+                </select>
+              </div>
+            </div>
+            <div id="learningList" class="card-list empty-state">
+              Add a topic to begin tracking your learning journey.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BUGS -->
+      <section class="content-section" id="bugs-section">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Problem Solving</p>
+            <h3>Bug Log</h3>
+          </div>
+        </div>
+
+        <div class="two-column-grid">
+          <div class="panel">
+            <h3 id="bugFormTitle">Log a Bug</h3>
+            <form id="bugForm" class="form-grid">
+              <input type="hidden" id="bugEditId" />
+              <div class="field-group">
+                <label for="bugTitle">Bug Title</label>
+                <input type="text" id="bugTitle" placeholder="Enter bug title" required />
+              </div>
+
+              <div class="field-group full-width">
+                <label for="bugProblem">Problem Description</label>
+                <textarea id="bugProblem" placeholder="Describe the bug"></textarea>
+              </div>
+
+              <div class="field-group full-width">
+                <label for="bugCause">Cause</label>
+                <textarea id="bugCause" placeholder="What caused it?"></textarea>
+              </div>
+
+              <div class="field-group full-width">
+                <label for="bugSolution">Solution</label>
+                <textarea id="bugSolution" placeholder="How did you solve it?"></textarea>
+              </div>
+
+              <div class="field-group full-width">
+                <label for="bugLesson">Lesson Learned</label>
+                <textarea id="bugLesson" placeholder="What did you learn from it?"></textarea>
+              </div>
+
+              <div class="form-actions full-width action-row">
+                <button type="submit" class="primary-btn" id="bugSubmitBtn">Save Bug Log</button>
+                <button type="button" class="secondary-btn hidden" id="cancelBugEditBtn">Cancel Edit</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="panel">
+            <h3>Saved Bug Logs</h3>
+            <div class="filter-grid bug-filters">
+              <div class="field-group">
+                <label for="bugSearch">Search</label>
+                <input type="text" id="bugSearch" placeholder="Search bug logs..." />
+              </div>
+              <div class="field-group">
+                <label for="bugSort">Sort By</label>
+                <select id="bugSort">
+                  <option value="newest">Newest</option>
+                  <option value="title">Title</option>
+                </select>
+              </div>
+            </div>
+            <div id="bugList" class="card-list empty-state">
+              Record bugs and lessons to build a strong debugging history.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- GOALS -->
+      <section class="content-section" id="goals-section">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Weekly Planning</p>
+            <h3>Weekly Goals</h3>
+          </div>
+        </div>
+
+        <div class="two-column-grid">
+          <div class="panel">
+            <h3 id="goalFormTitle">Add Weekly Goal</h3>
+            <form id="goalForm" class="form-grid">
+              <input type="hidden" id="goalEditId" />
+              <div class="field-group">
+                <label for="goalTitle">Goal Title</label>
+                <input type="text" id="goalTitle" placeholder="Enter weekly goal" required />
+              </div>
+
+              <div class="field-group">
+                <label for="goalDeadline">Deadline</label>
+                <input type="date" id="goalDeadline" />
+              </div>
+
+              <div class="field-group">
+                <label for="goalStatus">Status</label>
+                <select id="goalStatus">
+                  <option value="Pending">Pending</option>
+                  <option value="In Progress">In Progress</option>
+                  <option value="Completed">Completed</option>
+                </select>
+              </div>
+
+              <div class="field-group full-width">
+                <label for="goalNotes">Notes</label>
+                <textarea id="goalNotes" placeholder="Add details for this goal"></textarea>
+              </div>
+
+              <div class="form-actions full-width action-row">
+                <button type="submit" class="primary-btn" id="goalSubmitBtn">Save Goal</button>
+                <button type="button" class="secondary-btn hidden" id="cancelGoalEditBtn">Cancel Edit</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="panel">
+            <h3>Saved Weekly Goals</h3>
+            <div class="filter-grid goal-filters">
+              <div class="field-group">
+                <label for="goalSearch">Search</label>
+                <input type="text" id="goalSearch" placeholder="Search goals..." />
+              </div>
+              <div class="field-group">
+                <label for="goalStatusFilter">Status</label>
+                <select id="goalStatusFilter">
+                  <option value="All">All</option>
+                  <option value="Pending">Pending</option>
+                  <option value="In Progress">In Progress</option>
+                  <option value="Completed">Completed</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="goalSort">Sort By</label>
+                <select id="goalSort">
+                  <option value="newest">Newest</option>
+                  <option value="dueSoon">Due Soon</option>
+                  <option value="status">Status</option>
+                </select>
+              </div>
+            </div>
+            <div id="goalList" class="card-list empty-state">
+              Add weekly goals to plan your work more clearly.
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
