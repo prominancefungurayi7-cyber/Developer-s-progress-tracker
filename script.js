@@ -82,6 +82,26 @@ const goalSort = document.getElementById("goalSort");
 /* Reset */
 const resetAllDataBtn = document.getElementById("resetAllDataBtn");
 
+/* Theme Toggle */
+const themeToggle = document.getElementById("themeToggle");
+const themeIcon = document.getElementById("themeIcon");
+const themeText = document.getElementById("themeText");
+
+/* Export/Import */
+const exportDataBtn = document.getElementById("exportDataBtn");
+const importDataBtn = document.getElementById("importDataBtn");
+const importFileInput = document.getElementById("importFileInput");
+
+/* Keyboard Shortcuts */
+const keyboardShortcutsBtn = document.getElementById("keyboardShortcutsBtn");
+const keyboardModal = document.getElementById("keyboardModal");
+const closeKeyboardModal = document.getElementById("closeKeyboardModal");
+
+/* Mobile Menu */
+const mobileMenuToggle = document.getElementById("mobileMenuToggle");
+const sidebar = document.querySelector(".sidebar");
+const sidebarOverlay = document.getElementById("sidebarOverlay");
+
 /* Dashboard stats */
 const totalTasksStat = document.getElementById("totalTasksStat");
 const completedTasksStat = document.getElementById("completedTasksStat");
@@ -89,6 +109,16 @@ const learningTopicsStat = document.getElementById("learningTopicsStat");
 const bugLogsStat = document.getElementById("bugLogsStat");
 const weeklyGoalsStat = document.getElementById("weeklyGoalsStat");
 const focusSessionsStat = document.getElementById("focusSessionsStat");
+
+/* Analytics */
+const taskCompletionRate = document.getElementById("taskCompletionRate");
+const taskCompletionValue = document.getElementById("taskCompletionValue");
+const goalAchievementRate = document.getElementById("goalAchievementRate");
+const goalAchievementValue = document.getElementById("goalAchievementValue");
+const avgLearningRate = document.getElementById("avgLearningRate");
+const avgLearningValue = document.getElementById("avgLearningValue");
+const focusEfficiencyRate = document.getElementById("focusEfficiencyRate");
+const focusEfficiencyValue = document.getElementById("focusEfficiencyValue");
 
 const todoCount = document.getElementById("todoCount");
 const inProgressCount = document.getElementById("inProgressCount");
@@ -1195,6 +1225,37 @@ function updateDashboard() {
   renderRecentBugs();
   renderLearningSnapshot();
   updateTimerMeta();
+  updateAnalytics();
+}
+
+function updateAnalytics() {
+  // Task Completion Rate
+  const taskCompletion = tasks.length 
+    ? Math.round((tasks.filter(t => t.status === "Done").length / tasks.length) * 100) 
+    : 0;
+  taskCompletionRate.style.width = `${taskCompletion}%`;
+  taskCompletionValue.textContent = `${taskCompletion}%`;
+
+  // Goal Achievement Rate
+  const goalAchievement = weeklyGoals.length 
+    ? Math.round((weeklyGoals.filter(g => g.status === "Completed").length / weeklyGoals.length) * 100) 
+    : 0;
+  goalAchievementRate.style.width = `${goalAchievement}%`;
+  goalAchievementValue.textContent = `${goalAchievement}%`;
+
+  // Average Learning Progress
+  const avgLearning = learningTopics.length 
+    ? Math.round(learningTopics.reduce((sum, item) => sum + item.progress, 0) / learningTopics.length) 
+    : 0;
+  avgLearningRate.style.width = `${avgLearning}%`;
+  avgLearningValue.textContent = `${avgLearning}%`;
+
+  // Focus Efficiency (sessions vs potential sessions)
+  const focusEfficiency = timerStats.totalFocusMinutes > 0 
+    ? Math.min(100, Math.round((timerStats.completedSessions / Math.max(1, timerStats.totalFocusMinutes / 25)) * 100)) 
+    : 0;
+  focusEfficiencyRate.style.width = `${focusEfficiency}%`;
+  focusEfficiencyValue.textContent = `${focusEfficiency}%`;
 }
 
 /* Reset */
@@ -1261,6 +1322,7 @@ function initWelcome() {
 }
 
 function init() {
+  initTheme();
   initWelcome();
   updateTimerDisplay();
   updateTimerMeta();
@@ -1289,5 +1351,301 @@ window.editGoal = editGoal;
 window.markGoalCompleted = markGoalCompleted;
 window.cycleGoalStatus = cycleGoalStatus;
 window.deleteGoal = deleteGoal;
+
+/* Theme Toggle */
+function initTheme() {
+  const savedTheme = localStorage.getItem("devtrack_theme");
+  if (savedTheme === "light") {
+    document.documentElement.setAttribute("data-theme", "light");
+    themeIcon.textContent = "☀️";
+    themeText.textContent = "Light Mode";
+  }
+}
+
+function toggleTheme() {
+  const currentTheme = document.documentElement.getAttribute("data-theme");
+  const newTheme = currentTheme === "light" ? "dark" : "light";
+  
+  document.documentElement.setAttribute("data-theme", newTheme);
+  localStorage.setItem("devtrack_theme", newTheme);
+  
+  if (newTheme === "light") {
+    themeIcon.textContent = "☀️";
+    themeText.textContent = "Light Mode";
+  } else {
+    themeIcon.textContent = "🌙";
+    themeText.textContent = "Dark Mode";
+  }
+}
+
+themeToggle.addEventListener("click", toggleTheme);
+
+/* Export/Import */
+function exportAllData() {
+  const allData = {
+    tasks,
+    learningTopics,
+    bugLogs,
+    weeklyGoals,
+    timerStats,
+    exportDate: new Date().toISOString(),
+    version: "2.0"
+  };
+  
+  const dataStr = JSON.stringify(allData, null, 2);
+  const dataBlob = new Blob([dataStr], { type: "application/json" });
+  const url = URL.createObjectURL(dataBlob);
+  
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `devtrack-backup-${new Date().toISOString().split("T")[0]}.json`;
+  link.click();
+  
+  URL.revokeObjectURL(url);
+  showToast("Export successful", "Your data has been exported successfully.");
+}
+
+function importAllData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const importedData = JSON.parse(e.target.result);
+      
+      if (importedData.tasks) tasks = importedData.tasks;
+      if (importedData.learningTopics) learningTopics = importedData.learningTopics;
+      if (importedData.bugLogs) bugLogs = importedData.bugLogs;
+      if (importedData.weeklyGoals) weeklyGoals = importedData.weeklyGoals;
+      if (importedData.timerStats) timerStats = importedData.timerStats;
+      
+      saveData(STORAGE_KEYS.tasks, tasks);
+      saveData(STORAGE_KEYS.learning, learningTopics);
+      saveData(STORAGE_KEYS.bugs, bugLogs);
+      saveData(STORAGE_KEYS.goals, weeklyGoals);
+      saveData(STORAGE_KEYS.timerStats, timerStats);
+      
+      renderTasks();
+      renderLearningTopics();
+      renderBugLogs();
+      renderGoals();
+      updateDashboard();
+      
+      showToast("Import successful", "Your data has been imported successfully.");
+    } catch (error) {
+      showToast("Import failed", "Invalid backup file format.", "error");
+    }
+  };
+  
+  reader.readAsText(file);
+  event.target.value = "";
+}
+
+exportDataBtn.addEventListener("click", exportAllData);
+importDataBtn.addEventListener("click", () => importFileInput.click());
+importFileInput.addEventListener("change", importAllData);
+
+/* Keyboard Shortcuts Modal */
+function showKeyboardModal() {
+  keyboardModal.classList.add("active");
+  keyboardModal.setAttribute("aria-hidden", "false");
+}
+
+function hideKeyboardModal() {
+  keyboardModal.classList.remove("active");
+  keyboardModal.setAttribute("aria-hidden", "true");
+}
+
+keyboardShortcutsBtn.addEventListener("click", showKeyboardModal);
+closeKeyboardModal.addEventListener("click", hideKeyboardModal);
+
+keyboardModal.addEventListener("click", (e) => {
+  if (e.target === keyboardModal) hideKeyboardModal();
+});
+
+/* Mobile Menu Toggle */
+mobileMenuToggle.addEventListener("click", () => {
+  sidebar.classList.toggle("active");
+  sidebarOverlay.classList.toggle("active");
+});
+
+// Close sidebar when clicking overlay
+sidebarOverlay.addEventListener("click", () => {
+  sidebar.classList.remove("active");
+  sidebarOverlay.classList.remove("active");
+});
+
+// Close sidebar when clicking a nav link on mobile
+navLinks.forEach((link) => {
+  link.addEventListener("click", () => {
+    if (window.innerWidth <= 720) {
+      sidebar.classList.remove("active");
+      sidebarOverlay.classList.remove("active");
+    }
+  });
+});
+
+/* Keyboard Shortcuts */
+document.addEventListener("keydown", (e) => {
+  // Don't trigger shortcuts when typing in inputs
+  if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT") {
+    if (e.key === "Escape") {
+      e.target.blur();
+    }
+    return;
+  }
+  
+  // Modal shortcuts
+  if (keyboardModal.classList.contains("active")) {
+    if (e.key === "Escape") {
+      hideKeyboardModal();
+      return;
+    }
+    return;
+  }
+  
+  // Navigation shortcuts
+  if (e.key === "1") showSection("dashboard");
+  if (e.key === "2") showSection("tasks");
+  if (e.key === "3") showSection("timer");
+  if (e.key === "4") showSection("learning");
+  if (e.key === "5") showSection("bugs");
+  if (e.key === "6") showSection("goals");
+  
+  // Action shortcuts
+  if (e.key === "n" || e.key === "N") {
+    const activeSection = document.querySelector(".content-section.active");
+    if (activeSection) {
+      const firstInput = activeSection.querySelector("input[type='text']");
+      if (firstInput) {
+        firstInput.focus();
+        firstInput.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+  }
+  
+  if (e.key === "s" || e.key === "S") {
+    const activeSection = document.querySelector(".content-section.active");
+    if (activeSection) {
+      const searchInput = activeSection.querySelector("input[id*='Search']");
+      if (searchInput) {
+        searchInput.focus();
+        searchInput.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+  }
+  
+  if (e.key === "t" || e.key === "T") {
+    toggleTheme();
+  }
+  
+  if (e.key === "?") {
+    showKeyboardModal();
+  }
+  
+  // Timer shortcuts
+  if (document.getElementById("timer-section").classList.contains("active")) {
+    if (e.key === " ") {
+      e.preventDefault();
+      if (timerInterval) {
+        pauseTimerBtn.click();
+      } else {
+        startTimerBtn.click();
+      }
+    }
+    
+    if (e.key === "r" || e.key === "R") {
+      resetTimerBtn.click();
+    }
+  }
+  
+  // Escape to cancel edits
+  if (e.key === "Escape") {
+    if (taskEditId.value) resetTaskForm();
+    if (learningEditId.value) resetLearningForm();
+    if (bugEditId.value) resetBugForm();
+    if (goalEditId.value) resetGoalForm();
+  }
+});
+
+/* Enhanced Timer with Sound */
+function playNotificationSound() {
+  const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+  const oscillator = audioContext.createOscillator();
+  const gainNode = audioContext.createGain();
+  
+  oscillator.connect(gainNode);
+  gainNode.connect(audioContext.destination);
+  
+  oscillator.frequency.value = 800;
+  oscillator.type = "sine";
+  
+  gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+  gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+  
+  oscillator.start(audioContext.currentTime);
+  oscillator.stop(audioContext.currentTime + 0.5);
+}
+
+const originalCompleteTimerSession = completeTimerSession;
+completeTimerSession = function() {
+  originalCompleteTimerSession();
+  playNotificationSound();
+  
+  // Visual feedback
+  document.body.style.animation = "none";
+  document.body.offsetHeight;
+  document.body.style.animation = "pulse 0.5s ease";
+};
+
+/* Confetti Animation for Task Completion */
+function triggerConfetti() {
+  const colors = ["#ff6b35", "#2ed573", "#3742fa", "#ffa502", "#ff4757"];
+  const confettiCount = 50;
+  
+  for (let i = 0; i < confettiCount; i++) {
+    const confetti = document.createElement("div");
+    confetti.style.cssText = `
+      position: fixed;
+      width: ${Math.random() * 10 + 5}px;
+      height: ${Math.random() * 10 + 5}px;
+      background: ${colors[Math.floor(Math.random() * colors.length)]};
+      left: ${Math.random() * 100}vw;
+      top: -10px;
+      border-radius: ${Math.random() > 0.5 ? "50%" : "0"};
+      z-index: 10001;
+      pointer-events: none;
+      animation: confetti ${Math.random() * 2 + 2}s linear forwards;
+    `;
+    document.body.appendChild(confetti);
+    
+    setTimeout(() => confetti.remove(), 4000);
+  }
+}
+
+const originalMarkTaskDone = markTaskDone;
+markTaskDone = function(id) {
+  const task = tasks.find(t => t.id === id);
+  const wasNotDone = task && task.status !== "Done";
+  
+  originalMarkTaskDone(id);
+  
+  if (wasNotDone) {
+    triggerConfetti();
+  }
+};
+
+const originalMarkGoalCompleted = markGoalCompleted;
+markGoalCompleted = function(id) {
+  const goal = weeklyGoals.find(g => g.id === id);
+  const wasNotCompleted = goal && goal.status !== "Completed";
+  
+  originalMarkGoalCompleted(id);
+  
+  if (wasNotCompleted) {
+    triggerConfetti();
+  }
+};
 
 init();

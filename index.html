@@ -3,11 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DevTrack Lite</title>
+  <meta name="description" content="DevTrack Lite - Professional Developer Productivity Dashboard for task management, learning tracking, bug logging, and focus sessions" />
+  <meta name="theme-color" content="#0a0a0f" />
+  <title>DevTrack Lite - Developer Productivity Dashboard</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="app-shell">
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
     <aside class="sidebar">
       <div class="brand">
         <div class="brand-icon">D</div>
@@ -27,23 +30,41 @@
       </nav>
 
       <div class="sidebar-footer">
-        <p>Your data is saved automatically in your browser.</p>
+        <div class="theme-toggle-wrapper">
+          <button id="themeToggle" class="secondary-btn" aria-label="Toggle dark/light theme">
+            <span id="themeIcon">🌙</span>
+            <span id="themeText">Dark Mode</span>
+          </button>
+        </div>
+        <div class="data-actions">
+          <button id="exportDataBtn" class="secondary-btn small-btn" aria-label="Export all data">📤 Export</button>
+          <button id="importDataBtn" class="secondary-btn small-btn" aria-label="Import data">📥 Import</button>
+          <input type="file" id="importFileInput" accept=".json" style="display: none;" />
+        </div>
+        <p class="storage-info">Your data is saved automatically in your browser.</p>
+        <p class="keyboard-hint">Press <kbd>?</kbd> for keyboard shortcuts</p>
       </div>
     </aside>
 
     <main class="main-content">
       <header class="topbar">
-        <div>
-          <p class="eyebrow">Productivity Workspace</p>
-          <h2 id="pageTitle">Dashboard</h2>
+        <div class="topbar-left">
+          <button id="mobileMenuToggle" class="secondary-btn mobile-menu-toggle" aria-label="Toggle menu">
+            ☰
+          </button>
+          <div>
+            <p class="eyebrow">Productivity Workspace</p>
+            <h2 id="pageTitle">Dashboard</h2>
+          </div>
         </div>
         <div class="topbar-actions">
-          <button id="resetAllDataBtn" class="danger-btn">Reset All Data</button>
+          <button id="keyboardShortcutsBtn" class="secondary-btn" aria-label="Show keyboard shortcuts">⌨️ Shortcuts</button>
+          <button id="resetAllDataBtn" class="danger-btn" aria-label="Reset all data">Reset All Data</button>
         </div>
       </header>
 
       <!-- DASHBOARD -->
-      <section class="content-section active" id="dashboard-section">
+      <section class="content-section active" id="dashboard-section" aria-labelledby="dashboard-title">
         <div id="welcomeBanner" class="welcome-banner">
           <div>
             <p class="eyebrow">Welcome</p>
@@ -192,15 +213,49 @@
               Add a learning topic to start tracking your growth.
             </div>
           </div>
+
+          <div class="panel">
+            <h3>Productivity Analytics</h3>
+            <div class="analytics-grid">
+              <div class="analytics-item">
+                <span class="analytics-label">Task Completion Rate</span>
+                <div class="progress-bar-wrap">
+                  <div class="progress-bar" id="taskCompletionRate" style="width: 0%"></div>
+                </div>
+                <span class="analytics-value" id="taskCompletionValue">0%</span>
+              </div>
+              <div class="analytics-item">
+                <span class="analytics-label">Goal Achievement</span>
+                <div class="progress-bar-wrap">
+                  <div class="progress-bar" id="goalAchievementRate" style="width: 0%"></div>
+                </div>
+                <span class="analytics-value" id="goalAchievementValue">0%</span>
+              </div>
+              <div class="analytics-item">
+                <span class="analytics-label">Average Learning Progress</span>
+                <div class="progress-bar-wrap">
+                  <div class="progress-bar" id="avgLearningRate" style="width: 0%"></div>
+                </div>
+                <span class="analytics-value" id="avgLearningValue">0%</span>
+              </div>
+              <div class="analytics-item">
+                <span class="analytics-label">Focus Efficiency</span>
+                <div class="progress-bar-wrap">
+                  <div class="progress-bar" id="focusEfficiencyRate" style="width: 0%"></div>
+                </div>
+                <span class="analytics-value" id="focusEfficiencyValue">0%</span>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
       <!-- TASKS -->
-      <section class="content-section" id="tasks-section">
+      <section class="content-section" id="tasks-section" aria-labelledby="tasks-title">
         <div class="section-header">
           <div>
             <p class="eyebrow">Task Management</p>
-            <h3>Manage Your Developer Tasks</h3>
+            <h3 id="tasks-title">Manage Your Developer Tasks</h3>
           </div>
         </div>
 
@@ -310,11 +365,11 @@
       </section>
 
       <!-- TIMER -->
-      <section class="content-section" id="timer-section">
+      <section class="content-section" id="timer-section" aria-labelledby="timer-title">
         <div class="section-header">
           <div>
             <p class="eyebrow">Focus Sessions</p>
-            <h3>Focus Timer</h3>
+            <h3 id="timer-title">Focus Timer</h3>
           </div>
         </div>
 
@@ -371,11 +426,11 @@
       </section>
 
       <!-- LEARNING -->
-      <section class="content-section" id="learning-section">
+      <section class="content-section" id="learning-section" aria-labelledby="learning-title">
         <div class="section-header">
           <div>
             <p class="eyebrow">Growth Tracking</p>
-            <h3>Learning Tracker</h3>
+            <h3 id="learning-title">Learning Tracker</h3>
           </div>
         </div>
 
@@ -440,11 +495,11 @@
       </section>
 
       <!-- BUGS -->
-      <section class="content-section" id="bugs-section">
+      <section class="content-section" id="bugs-section" aria-labelledby="bugs-title">
         <div class="section-header">
           <div>
             <p class="eyebrow">Problem Solving</p>
-            <h3>Bug Log</h3>
+            <h3 id="bugs-title">Bug Log</h3>
           </div>
         </div>
 
@@ -508,11 +563,11 @@
       </section>
 
       <!-- GOALS -->
-      <section class="content-section" id="goals-section">
+      <section class="content-section" id="goals-section" aria-labelledby="goals-title">
         <div class="section-header">
           <div>
             <p class="eyebrow">Weekly Planning</p>
-            <h3>Weekly Goals</h3>
+            <h3 id="goals-title">Weekly Goals</h3>
           </div>
         </div>
 
@@ -586,7 +641,41 @@
     </main>
   </div>
 
-  <div id="toastContainer" class="toast-container"></div>
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Keyboard Shortcuts Modal -->
+  <div id="keyboardModal" class="modal" role="dialog" aria-labelledby="keyboard-modal-title" aria-hidden="true">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="keyboard-modal-title">Keyboard Shortcuts</h3>
+        <button id="closeKeyboardModal" class="secondary-btn" aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="shortcut-section">
+          <h4>Navigation</h4>
+          <div class="shortcut-item"><kbd>1</kbd> <span>Dashboard</span></div>
+          <div class="shortcut-item"><kbd>2</kbd> <span>Tasks</span></div>
+          <div class="shortcut-item"><kbd>3</kbd> <span>Focus Timer</span></div>
+          <div class="shortcut-item"><kbd>4</kbd> <span>Learning Tracker</span></div>
+          <div class="shortcut-item"><kbd>5</kbd> <span>Bug Log</span></div>
+          <div class="shortcut-item"><kbd>6</kbd> <span>Weekly Goals</span></div>
+        </div>
+        <div class="shortcut-section">
+          <h4>Actions</h4>
+          <div class="shortcut-item"><kbd>N</kbd> <span>New Item (current section)</span></div>
+          <div class="shortcut-item"><kbd>S</kbd> <span>Search</span></div>
+          <div class="shortcut-item"><kbd>T</kbd> <span>Toggle Theme</span></div>
+          <div class="shortcut-item"><kbd>Esc</kbd> <span>Close Modal / Cancel Edit</span></div>
+          <div class="shortcut-item"><kbd>?</kbd> <span>Show Shortcuts</span></div>
+        </div>
+        <div class="shortcut-section">
+          <h4>Timer</h4>
+          <div class="shortcut-item"><kbd>Space</kbd> <span>Start/Pause Timer</span></div>
+          <div class="shortcut-item"><kbd>R</kbd> <span>Reset Timer</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script src="script.js"></script>
 </body>
