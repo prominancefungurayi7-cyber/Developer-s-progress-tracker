@@ -45,18 +45,21 @@ html, body {
 }
 
 [data-theme="light"] {
-  --bg: #f8f9fa;
-  --sidebar: #ffffff;
-  --panel: #ffffff;
-  --panel-2: #f1f3f5;
+  --bg: #e8f4fc;
+  --sidebar: #e3f2fd;
+  --panel: #f0f7ff;
+  --panel-2: #e1efff;
   --line: rgba(0, 0, 0, 0.08);
-  --text: #212529;
-  --muted: #6c757d;
+  --text: #1a237e;
+  --muted: #5c6bc0;
   --shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
   --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.08);
   --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.15);
-  --glass: rgba(255, 255, 255, 0.9);
-  --glass-border: rgba(0, 0, 0, 0.1);
+  --glass: rgba(227, 242, 253, 0.85);
+  --glass-border: rgba(255, 152, 0, 0.2);
+  --primary: #ff9800;
+  --primary-hover: #ffb74d;
+  --primary-light: rgba(255, 152, 0, 0.15);
 }
 
 body {
